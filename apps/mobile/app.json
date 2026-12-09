@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "CameraLens",
+    "slug": "cameralens",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true
+  }
+}
