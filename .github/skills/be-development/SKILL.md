@@ -1,6 +1,6 @@
 ---
 name: go-backend
-description: "Use when creating or changing Go backend code in apps/api, including HTTP endpoints, business logic, data access, configuration, error handling, concurrency, or Go tests. Apply this project's backend principles before implementation."
+description: "Use when creating or changing Go backend code in apps/api, including HTTP endpoints, handlers, middleware, business logic, SQL or data access, configuration, error handling, context, goroutines or concurrency, or Go tests. Apply this project's backend principles before implementation."
 ---
 
 # Go Backend Development
@@ -44,6 +44,7 @@ description: "Use when creating or changing Go backend code in apps/api, includi
 ### 5. Treat errors and input as part of the contract
 
 - Validate external input at system boundaries; do not assume client input is trusted.
+- Bound incoming request bodies and reject malformed or unexpected payloads according to the endpoint contract.
 - Handle errors explicitly. Do not discard errors or turn failures into success-shaped responses.
 - Preserve useful error context for callers and logs while keeping internal details and sensitive data out of public API responses.
 - Use consistent response shapes and HTTP status codes that match the API contract.
@@ -51,10 +52,10 @@ description: "Use when creating or changing Go backend code in apps/api, includi
 
 ### 6. Manage context, concurrency, and resources deliberately
 
-- Pass `context.Context` through request-scoped work and respect cancellation and deadlines.
-- Before starting a goroutine, define how it stops and how its errors are handled.
+- Pass `context.Context` through request-scoped work, respect cancellation and deadlines, and use `context.WithTimeout` for bounded operations.
+- Before starting a goroutine, define how it stops, track its lifecycle so shutdown and tests do not leak goroutines, and define how its errors are handled.
 - Avoid shared mutable state unless it is needed; protect it from data races when used concurrently.
-- Give resources a clear owner and release them at the appropriate time.
+- Give resources a clear owner, release them at the appropriate time, and check iteration errors (such as `rows.Err()`) when reading result sets.
 
 ## Workflow
 
@@ -62,5 +63,5 @@ description: "Use when creating or changing Go backend code in apps/api, includi
 2. Check for existing implementations and decide whether an abstraction makes the code's purpose or boundary clearer.
 3. If reuse versus simplicity or the abstraction boundary is genuinely undecided, ask the developer and wait before implementing that choice.
 4. Make the smallest change that preserves clear responsibilities and existing API contracts.
-5. Add or update focused tests for observable behavior, including relevant failure cases.
-6. Run the relevant checks, such as `go test ./...`, and report checks that could not be run and any remaining assumptions.
+5. Add or update focused tests for observable behavior, including failure cases and contract status/error shapes.
+6. Run the relevant checks, such as `go test ./...` (and `go test -race ./...` when touching concurrency or shared state), and report checks that could not be run, skipped tests, and any remaining assumptions.
